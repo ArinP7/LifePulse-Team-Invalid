@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LifePulse - Ambulance Services</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-blue: #3B82F6;
+      --light-blue: #EBF8FF;
+      --dark-blue: #1E40AF;
+      --text-dark: #1F2937;
+      --text-light: #6B7280;
+      --bg-light: #F9FAFB;
+      --bg-white: #FFFFFF;
+      --border: #E5E7EB;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --shadow: rgba(0, 0, 0, 0.1);
+    }
+
+    [data-theme="dark"] {
+      --bg-light: #111827;
+      --bg-white: #1F2937;
+      --text-dark: #F9FAFB;
+      --text-light: #D1D5DB;
+      --border: #374151;
+      --shadow: rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-light);
+      color: var(--text-dark);
+      transition: all 0.3s ease;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+      position: fixed;
+      height: 100vh;
+      box-shadow: 2px 0 10px var(--shadow);
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      margin-bottom: 2rem;
+    }
+
+    .sidebar h2 {
+      font-weight: bold;
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+      user-select: none;
+    }
+
+    .sidebar-subtitle {
+      font-size: 0.875rem;
+      opacity: 0.8;
+    }
+
+    .nav-links {
+      flex-grow: 1;
+    }
+
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.875rem 1rem;
+      color: white;
+      text-decoration: none;
+      border-radius: 0.75rem;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(5px);
+    }
+
+    .nav-links a.active {
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .nav-links a.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4px;
+      height: 60%;
+      background: white;
+      border-radius: 2px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+    }
+
+    .logout-btn {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 0.875rem 1rem;
+      border-radius: 0.75rem;
+      text-align: center;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .logout-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    /* Main content */
+    .main-content {
+      margin-left: 280px;
+      padding: 2rem;
+      flex-grow: 1;
+      background: var(--bg-light);
+      min-height: 100vh;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .page-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin: 0;
+    }
+
+    .page-subtitle {
+      font-size: 1rem;
+      color: var(--text-light);
+      margin-top: 0.5rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--primary-blue);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--dark-blue);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-secondary {
+      background: var(--bg-white);
+      color: var(--text-dark);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-light);
+      transform: translateY(-2px);
+    }
+
+    .theme-toggle {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      font-size: 1.25rem;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.05);
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-white);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px var(--shadow);
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .stat-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    /* Ambulance List */
+    .ambulance-section {
+      background: var(--bg-white);
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 1px 3px var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .ambulance-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .ambulance-card {
+      background: var(--bg-light);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .ambulance-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--shadow);
+      border-color: var(--primary-blue);
+    }
+
+    .ambulance-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--primary-blue);
+    }
+
+    .ambulance-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .ambulance-icon {
+      font-size: 2rem;
+      margin-right: 1rem;
+      color: var(--primary-blue);
+    }
+
+    .ambulance-info h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 0.25rem;
+    }
+
+    .ambulance-status {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 500;
+      text-transform: uppercase;
+    }
+
+    .status-available {
+      background: rgba(16, 185, 129, 0.1);
+      color: var(--success);
+    }
+
+    .status-busy {
+      background: rgba(245, 158, 11, 0.1);
+      color: var(--warning);
+    }
+
+    .status-unavailable {
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+    }
+
+    .ambulance-details {
+      margin-bottom: 1rem;
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--text-light);
+    }
+
+    .detail-icon {
+      margin-right: 0.5rem;
+      width: 16px;
+    }
+
+    .ambulance-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-sm {
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      border-radius: 0.5rem;
+    }
+
+    /* Map Section */
+    .map-section {
+      background: var(--bg-white);
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 1px 3px var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .map-container {
+      height: 500px;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    /* Search and Filters */
+    .filters-section {
+      background: var(--bg-white);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .filter-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .filter-select {
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: var(--bg-white);
+      color: var(--text-dark);
+      font-size: 0.875rem;
+    }
+
+    .search-input {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: var(--bg-white);
+      color: var(--text-dark);
+      font-size: 0.875rem;
+      width: 100%;
+    }
+
+    /* Emergency Call Button */
+    .emergency-call {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 1000;
+    }
+
+    .emergency-btn {
+      background: var(--danger);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 80px;
+      height: 80px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emergency-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    .emergency-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        flex-direction: row;
+        padding: 1rem;
+        overflow-x: auto;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 1rem;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .ambulance-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .filters-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .emergency-call {
+        bottom: 1rem;
+        right: 1rem;
+      }
+
+      .emergency-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 1.25rem;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ambulance-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" crossorigin=""/>
+</head>
+<body data-theme="light">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>LifePulse</h2>
+      <div class="sidebar-subtitle">Emergency Services</div>
+    </div>
+
+    <nav class="nav-links">
+      <a href="index.html">🏠 Home</a>
+      <a href="dashboard.html">📊 Dashboard</a>
+      <a href="reports.html">📄 Reports</a>
+      <a href="hospitals.html">🏥 Hospitals</a>
+      <a href="ambulance.html" class="active">🚑 Ambulance</a>
+      <a href="emergency-blood.html">🩸 Emergency Blood</a>
+      <a href="profile.html">👤 Profile</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">🚑 Ambulance Services</h1>
+        <p class="page-subtitle">Find and book emergency ambulance services near you</p>
+      </div>
+      <div class="header-actions">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">🌓</button>
+        <button class="btn btn-primary" onclick="requestAmbulance()">
+          🚨 Request Ambulance
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-icon">🚑</span>
+        <div class="stat-value" id="totalAmbulances">24</div>
+        <div class="stat-label">Total Ambulances</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">✅</span>
+        <div class="stat-value" id="availableAmbulances">18</div>
+        <div class="stat-label">Available Now</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">⏱️</span>
+        <div class="stat-value" id="avgResponseTime">8</div>
+        <div class="stat-label">Min Response Time</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">📍</span>
+        <div class="stat-value" id="activeRequests">3</div>
+        <div class="stat-label">Active Requests</div>
+      </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-section">
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label class="filter-label">Search Location</label>
+          <input type="text" class="search-input" id="locationSearch" placeholder="Enter city or area...">
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Service Type</label>
+          <select class="filter-select" id="serviceType">
+            <option value="all">All Services</option>
+            <option value="basic">Basic Life Support</option>
+            <option value="advanced">Advanced Life Support</option>
+            <option value="critical">Critical Care</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Availability</label>
+          <select class="filter-select" id="availability">
+            <option value="all">All Status</option>
+            <option value="available">Available</option>
+            <option value="busy">Busy</option>
+            <option value="maintenance">Maintenance</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Distance</label>
+          <select class="filter-select" id="distance">
+            <option value="all">Any Distance</option>
+            <option value="5">Within 5 km</option>
+            <option value="10">Within 10 km</option>
+            <option value="25">Within 25 km</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Ambulance Services Section -->
+    <div class="ambulance-section">
+      <div class="section-header">
+        <h2 class="section-title">Available Ambulance Services</h2>
+        <button class="btn btn-secondary" onclick="refreshAmbulances()">
+          🔄 Refresh
+        </button>
+      </div>
+
+      <div class="ambulance-grid" id="ambulanceGrid">
+        <!-- Ambulance cards will be populated by JavaScript -->
+      </div>
+    </div>
+
+    <!-- Map Section -->
+    <div class="map-section">
+      <div class="section-header">
+        <h2 class="section-title">Ambulance Locations</h2>
+        <div class="header-actions">
+          <button class="btn btn-secondary btn-sm" onclick="useMyLocation()">
+            📍 Use My Location
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="resetMap()">
+            🔄 Reset Map
+          </button>
+        </div>
+      </div>
+      <div class="map-container">
+        <div id="map"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Emergency Call Button -->
+  <div class="emergency-call">
+    <button class="emergency-btn" onclick="emergencyCall()" title="Emergency Call">
+      🚨
+    </button>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js" crossorigin=""></script>
+
+  <script>
+    // Theme toggle functionality
+    function toggleTheme() {
+      const body = document.body;
+      const currentTheme = body.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      body.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+
+      // Update map tiles for dark mode
+      if (newTheme === 'dark') {
+        // Dark mode map tiles would be implemented here
+      }
+    }
+
+    // Load saved theme
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.body.setAttribute('data-theme', savedTheme);
+
+    // Sample ambulance data
+    const ambulances = [
+      {
+        id: 1,
+        name: "City Ambulance Service - Delhi",
+        type: "Advanced Life Support",
+        status: "available",
+        phone: "+91-9876543210",
+        location: "Delhi, India",
+        lat: 28.7041,
+        lon: 77.1025,
+        distance: "2.3 km",
+        eta: "8 min",
+        rating: 4.8,
+        services: ["ACLS", "Ventilator", "Defibrillator"]
+      },
+      {
+        id: 2,
+        name: "Rapid Response Ambulance - Mumbai",
+        type: "Basic Life Support",
+        status: "available",
+        phone: "+91-9123456789",
+        location: "Mumbai, India",
+        lat: 19.0760,
+        lon: 72.8777,
+        distance: "4.1 km",
+        eta: "12 min",
+        rating: 4.6,
+        services: ["Oxygen", "Stretcher", "First Aid"]
+      },
+      {
+        id: 3,
+        name: "Metro Emergency Services - Bangalore",
+        type: "Critical Care",
+        status: "busy",
+        phone: "+91-8765432109",
+        location: "Bangalore, India",
+        lat: 12.9716,
+        lon: 77.5946,
+        distance: "6.2 km",
+        eta: "15 min",
+        rating: 4.9,
+        services: ["ICU Equipment", "Ventilator", "Monitoring"]
+      },
+      {
+        id: 4,
+        name: "Apollo Ambulance - Chennai",
+        type: "Advanced Life Support",
+        status: "available",
+        phone: "+91-7654321098",
+        location: "Chennai, India",
+        lat: 13.0827,
+        lon: 80.2707,
+        distance: "8.7 km",
+        eta: "18 min",
+        rating: 4.7,
+        services: ["ACLS", "Defibrillator", "IV Therapy"]
+      },
+      {
+        id: 5,
+        name: "Max Healthcare Ambulance - NCR",
+        type: "Basic Life Support",
+        status: "maintenance",
+        phone: "+91-6543210987",
+        location: "Noida, India",
+        lat: 28.5355,
+        lon: 77.3910,
+        distance: "5.4 km",
+        eta: "N/A",
+        rating: 4.5,
+        services: ["Oxygen", "Stretcher"]
+      },
+      {
+        id: 6,
+        name: "Fortis Emergency Services - Kolkata",
+        type: "Critical Care",
+        status: "available",
+        phone: "+91-5432109876",
+        location: "Kolkata, India",
+        lat: 22.5726,
+        lon: 88.3639,
+        distance: "9.8 km",
+        eta: "22 min",
+        rating: 4.8,
+        services: ["ICU Equipment", "Ventilator", "ECG"]
+      }
+    ];
+
+    let map;
+    let markers = [];
+    var myLocation = null;
+    var ambulanceMarkers = [];
+
+    // Initialize map
+    function initMap() {
+      map = L.map('map').setView([22.5726, 88.3639], 12);
+
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap contributors'
+      }).addTo(map);
+
+      // Add ambulance markers
+      updateMapMarkers();
+    }
+
+    // Update map markers based on current filters
+    function updateMapMarkers() {
+      // Clear existing markers
+      markers.forEach(marker => map.removeLayer(marker));
+      markers = [];
+
+      const filteredAmbulances = getFilteredAmbulances();
+
+      filteredAmbulances.forEach(ambulance => {
+        const markerColor = getMarkerColor(ambulance.status);
+        const customIcon = L.divIcon({
+          html: `<div style="background-color: ${markerColor}; width: 30px; height: 30px; border-radius: 50%; border: 3px solid white; display: flex; align-items: center; justify-content: center; font-size: 14px; color: white; font-weight: bold;">🚑</div>`,
+          className: 'custom-ambulance-marker',
+          iconSize: [30, 30],
+          iconAnchor: [15, 15]
+        });
+
+        const marker = L.marker([ambulance.lat, ambulance.lon], { icon: customIcon });
+
+        const popupContent = `
+          <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; max-width: 250px;">
+            <h3 style="margin: 0 0 8px 0; color: #1e40af; font-size: 16px;">${ambulance.name}</h3>
+            <p style="margin: 4px 0; color: #6b7280; font-size: 14px;"><strong>Type:</strong> ${ambulance.type}</p>
+            <p style="margin: 4px 0; color: #6b7280; font-size: 14px;"><strong>Status:</strong> <span style="color: ${markerColor};">${ambulance.status.toUpperCase()}</span></p>
+            <p style="margin: 4px 0; color: #6b7280; font-size: 14px;"><strong>Phone:</strong> ${ambulance.phone}</p>
+            <p style="margin: 4px 0; color: #6b7280; font-size: 14px;"><strong>ETA:</strong> ${ambulance.eta}</p>
+            <p style="margin: 4px 0; color: #6b7280; font-size: 14px;"><strong>Rating:</strong> ⭐ ${ambulance.rating}</p>
+            <button onclick="bookAmbulance(${ambulance.id})" style="background: #3b82f6; color: white; border: none; padding: 8px 16px; border-radius: 6px; cursor: pointer; margin-top: 8px;">Book Now</button>
+          </div>
+        `;
+
+        marker.bindPopup(popupContent);
+        marker.addTo(map);
+        markers.push(marker);
+      });
+    }
+
+    // Get marker color based on status
+    function getMarkerColor(status) {
+      switch(status) {
+        case 'available': return '#10b981';
+        case 'busy': return '#f59e0b';
+        case 'maintenance': return '#ef4444';
+        default: return '#6b7280';
+      }
+    }
+
+    // Render ambulance cards
+    function renderAmbulanceCards() {
+      const grid = document.getElementById('ambulanceGrid');
+      const filteredAmbulances = getFilteredAmbulances();
+
+      grid.innerHTML = filteredAmbulances.map(ambulance => `
+        <div class="ambulance-card">
+          <div class="ambulance-header">
+            <span class="ambulance-icon">🚑</span>
+            <div class="ambulance-info">
+              <h3>${ambulance.name}</h3>
+              <span class="ambulance-status status-${ambulance.status}">${ambulance.status}</span>
+            </div>
+          </div>
+
+          <div class="ambulance-details">
+            <div class="detail-item">
+              <span class="detail-icon">📞</span>
+              <span>${ambulance.phone}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-icon">📍</span>
+              <span>${ambulance.location} • ${ambulance.distance}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-icon">⏱️</span>
+              <span>ETA: ${ambulance.eta}</span>
+            </div>
+            <div class="detail-item">
+              <span class="detail-icon">⭐</span>
+              <span>Rating: ${ambulance.rating}</span>
+            </div>
+          </div>
+
+          <div class="ambulance-actions">
+            <button class="btn btn-primary btn-sm" onclick="bookAmbulance(${ambulance.id})">
+              📞 Call Now
+            </button>
+            <button class="btn btn-secondary btn-sm" onclick="viewOnMap(${ambulance.id})">
+              🗺️ View Map
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Get filtered ambulances based on current filters
+    function getFilteredAmbulances() {
+      const locationSearch = document.getElementById('locationSearch').value.toLowerCase();
+      const serviceType = document.getElementById('serviceType').value;
+      const availability = document.getElementById('availability').value;
+      const distance = document.getElementById('distance').value;
+
+      return ambulances.filter(ambulance => {
+        const matchesLocation = !locationSearch ||
+          ambulance.location.toLowerCase().includes(locationSearch) ||
+          ambulance.name.toLowerCase().includes(locationSearch);
+
+        const matchesType = serviceType === 'all' || ambulance.type.toLowerCase().includes(serviceType);
+        const matchesAvailability = availability === 'all' || ambulance.status === availability;
+
+        const matchesDistance = distance === 'all' ||
+          parseFloat(ambulance.distance) <= parseFloat(distance);
+
+        return matchesLocation && matchesType && matchesAvailability && matchesDistance;
+      });
+    }
+
+    // Update stats
+    function updateStats() {
+      const filtered = getFilteredAmbulances();
+      const available = filtered.filter(a => a.status === 'available').length;
+      const active = filtered.filter(a => a.status === 'busy').length;
+
+      document.getElementById('totalAmbulances').textContent = filtered.length;
+      document.getElementById('availableAmbulances').textContent = available;
+      document.getElementById('activeRequests').textContent = active;
+    }
+
+    // Event listeners for filters
+    document.getElementById('locationSearch').addEventListener('input', () => {
+      renderAmbulanceCards();
+      updateMapMarkers();
+      updateStats();
+    });
+
+    document.getElementById('serviceType').addEventListener('change', () => {
+      renderAmbulanceCards();
+      updateMapMarkers();
+      updateStats();
+    });
+
+    document.getElementById('availability').addEventListener('change', () => {
+      renderAmbulanceCards();
+      updateMapMarkers();
+      updateStats();
+    });
+
+    document.getElementById('distance').addEventListener('change', () => {
+      renderAmbulanceCards();
+      updateMapMarkers();
+      updateStats();
+    });
+
+    // Action functions
+    function requestAmbulance() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+          const { latitude, longitude } = position.coords;
+          alert(`Emergency request sent from your location!\nCoordinates: ${latitude}, ${longitude}\nHelp is on the way!`);
+        }, () => {
+          alert('Location access denied. Please enable location services for emergency requests.');
+        });
+      } else {
+        alert('Geolocation is not supported by this browser.');
+      }
+    }
+
+    function bookAmbulance(id) {
+      const ambulance = ambulances.find(a => a.id === id);
+      if (ambulance) {
+        if (confirm(`Book ambulance: ${ambulance.name}?\nETA: ${ambulance.eta}\nPhone: ${ambulance.phone}`)) {
+          alert('Ambulance booked successfully! Driver will contact you shortly.');
+        }
+      }
+    }
+
+    function viewOnMap(id) {
+      const ambulance = ambulances.find(a => a.id === id);
+      if (ambulance && map) {
+        map.setView([ambulance.lat, ambulance.lon], 15);
+        // Find and open the corresponding marker popup
+        markers.forEach(marker => {
+          if (marker.getLatLng().lat === ambulance.lat && marker.getLatLng().lng === ambulance.lon) {
+            marker.openPopup();
+          }
+        });
+      }
+    }
+
+    function useMyLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(position => {
+          const { latitude, longitude } = position.coords;
+          map.setView([latitude, longitude], 15);
+          L.marker([latitude, longitude]).addTo(map)
+            .bindPopup('Your Location')
+            .openPopup();
+        }, () => {
+          alert('Unable to get your location. Please enable location services.');
+        });
+      } else {
+        alert('Geolocation is not supported by this browser.');
+      }
+    }
+
+    function resetMap() {
+      if (map) {
+        map.setView([22.5726, 88.3639], 12);
+      }
+    }
+
+    function refreshAmbulances() {
+      // Simulate refreshing data
+      document.querySelector('.section-title').textContent = 'Refreshing...';
+      setTimeout(() => {
+        document.querySelector('.section-title').textContent = 'Available Ambulance Services';
+        renderAmbulanceCards();
+        updateMapMarkers();
+        updateStats();
+      }, 1000);
+    }
+
+    function emergencyCall() {
+      if (confirm('This will call emergency services. Are you sure?')) {
+        window.location.href = 'tel:108'; // India's emergency number
+      }
+    }
+
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        window.location.href = 'index.html';
+      }
+    }
+
+    // Initialize everything when page loads
+    document.addEventListener('DOMContentLoaded', () => {
+      initMap();
+      renderAmbulanceCards();
+      updateStats();
+    });
+  </script>
+</body>
+</html>

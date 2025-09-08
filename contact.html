@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LifePulse - Contact Us</title>
+    <style>
+        :root {
+            --primary-blue: #3B82F6;
+            --light-blue: #EBF8FF;
+            --dark-blue: #1E40AF;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --bg-light: #F9FAFB;
+            --bg-white: #FFFFFF;
+            --border: #E5E7EB;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+        }
+        [data-theme="dark"] {
+            --bg-light: #111827;
+            --bg-white: #1F2937;
+            --text-dark: #F9FAFB;
+            --text-light: #D1D5DB;
+            --border: #374151;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 2rem auto;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+            max-width: 700px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            border-radius: 12px;
+            padding: 2rem 3rem;
+            transition: all 0.3s ease;
+        }
+        h1 {
+            color: var(--primary-blue);
+            margin-bottom: 1.5rem;
+            font-weight: 700;
+            font-size: 2.25rem;
+            text-align: center;
+        }
+        form {
+            background: var(--bg-white);
+            padding: 2rem 2.5rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 0 auto 2rem auto;
+            transition: all 0.3s ease;
+        }
+        label {
+            display: block;
+            margin-top: 1.25rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            color: var(--text-light);
+        }
+        input, textarea {
+            width: 100%;
+            padding: 0.75rem 1rem;
+            margin-top: 0.5rem;
+            border-radius: 0.75rem;
+            border: 1px solid var(--border);
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+            background-color: var(--bg-light);
+            color: var(--text-dark);
+        }
+        input:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 5px rgba(59, 130, 246, 0.5);
+        }
+        textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+        button {
+            margin-top: 2rem;
+            background-color: var(--primary-blue);
+            color: var(--bg-white);
+            border: none;
+            padding: 0.85rem 2rem;
+            border-radius: 0.75rem;
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 1.125rem;
+            width: 100%;
+            transition: background-color 0.3s ease;
+        }
+        button:hover {
+            background-color: var(--dark-blue);
+        }
+        .success-message {
+            color: var(--success);
+            font-weight: 700;
+            margin-top: 1rem;
+            text-align: center;
+            font-size: 1.125rem;
+        }
+    </style>
+</head>
+<body>
+    <h1>Contact Us</h1>
+    <form id="contactForm" onsubmit="submitForm(event)">
+        <label for="name">Full Name</label>
+        <input type="text" id="name" required />
+        <label for="email">Email Address</label>
+        <input type="email" id="email" required />
+        <label for="message">Message</label>
+        <textarea id="message" rows="5" required></textarea>
+        <button type="submit">Send Message</button>
+        <div id="successMessage" class="success-message" style="display:none;">Thank you for your message! We will get back to you soon.</div>
+    </form>
+    <button onclick="goBack()" style="background-color: #2563eb; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 0.5rem; cursor: pointer; font-weight: bold; font-size: 1rem;">Back</button>
+    <script>
+        function submitForm(event) {
+            event.preventDefault();
+            // In a real app, here you would send the form data to the server
+            document.getElementById('successMessage').style.display = 'block';
+            document.getElementById('contactForm').reset();
+        }
+        function goBack() {
+            window.history.back();
+        }
+
+        // Theme toggle functionality for dark mode
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Load saved theme on page load
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.body.setAttribute('data-theme', savedTheme);
+    </script>
+</body>
+</html>

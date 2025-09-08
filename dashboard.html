@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifePulse - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #3B82F6;
+            --light-blue: #EBF8FF;
+            --dark-blue: #1E40AF;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --bg-light: #F9FAFB;
+            --bg-white: #FFFFFF;
+            --border: #E5E7EB;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+        }
+
+        [data-theme="dark"] {
+            --bg-light: #111827;
+            --bg-white: #1F2937;
+            --text-dark: #F9FAFB;
+            --text-light: #D1D5DB;
+            --border: #374151;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--dark-blue);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-light);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-light);
+        }
+
+        .theme-toggle {
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+
+        .sidebar {
+            width: 250px;
+            background: var(--primary-blue);
+            color: white;
+            padding: 2rem 0;
+        }
+
+        .sidebar-brand {
+            padding: 0 2rem;
+            margin-bottom: 2rem;
+            font-size: 1.5rem;
+            font-weight: bold;
+        }
+
+        .sidebar-nav {
+            list-style: none;
+        }
+
+        .sidebar-nav li {
+            margin-bottom: 0.5rem;
+        }
+
+        .sidebar-nav a {
+            display: flex;
+            align-items: center;
+            padding: 0.75rem 2rem;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .sidebar-nav a:hover,
+        .sidebar-nav a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .sidebar-nav .icon {
+            margin-right: 0.75rem;
+            font-size: 1.2rem;
+        }
+
+        .main-content {
+            flex: 1;
+            padding: 2rem;
+            background: var(--bg-light);
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .search-box {
+            flex: 1;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .search-box input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 3rem;
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            background: var(--bg-white);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-white);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        /* Reports */
+        .report-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .report-item {
+            display: flex;
+            align-items: center;
+            padding: 1rem;
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            background: var(--bg-white);
+        }
+
+        .report-icon {
+            font-size: 2rem;
+            margin-right: 1rem;
+            color: var(--primary-blue);
+        }
+
+        .report-info h4 {
+            margin-bottom: 0.25rem;
+            color: var(--text-dark);
+        }
+
+        .report-info small {
+            color: var(--text-light);
+        }
+
+        .report-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-icon {
+            background: none;
+            border: none;
+            padding: 0.5rem;
+            border-radius: 0.25rem;
+            cursor: pointer;
+            color: var(--text-light);
+        }
+
+        .btn-icon:hover {
+            background: var(--bg-light);
+            color: var(--primary-blue);
+        }
+
+        /* Chat */
+        .chat-container {
+            height: 500px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .chat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            max-width: 80%;
+        }
+
+        .message.user {
+            margin-left: auto;
+        }
+
+        .message-content {
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            background: var(--bg-light);
+        }
+
+        .message.user .message-content {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            background: var(--bg-light);
+        }
+
+        /* Map */
+        .map-container {
+            height: 400px;
+            background: var(--bg-light);
+            border-radius: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            margin-bottom: 2rem;
+        }
+
+        .map-placeholder {
+            color: var(--text-light);
+            font-size: 1.1rem;
+        }
+
+        /* Hospitals */
+        .hospital-card {
+            background: var(--bg-white);
+            border-radius: 0.5rem;
+            padding: 1.5rem;
+            border: 1px solid var(--border);
+        }
+
+        .hospital-card h4 {
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .hospital-card p {
+            color: var(--text-light);
+            margin-bottom: 1rem;
+        }
+
+        .hospital-stats {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            background: var(--bg-light);
+            padding: 0.5rem 1rem;
+            border-radius: 0.25rem;
+            font-size: 0.875rem;
+        }
+
+        .doctors-list {
+            margin-top: 1rem;
+        }
+
+        .doctor-item {
+            padding: 0.5rem 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .doctor-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Profile */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .profile-avatar {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00D4AA, #00A3FF);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 2.5rem;
+            font-weight: bold;
+        }
+
+        .profile-info h2 {
+            margin-bottom: 0.5rem;
+            color: var(--text-dark);
+        }
+
+        .profile-info p {
+            color: var(--text-light);
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 2rem;
+        }
+
+        .info-section h3 {
+            margin-bottom: 1rem;
+            color: var(--text-dark);
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding: 0.75rem;
+            background: var(--bg-light);
+            border-radius: 0.5rem;
+        }
+
+        .info-icon {
+            margin-right: 1rem;
+            color: var(--primary-blue);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .dashboard {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+            }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .dashboard-section {
+            display: none;
+        }
+
+        .dashboard-section.active {
+            display: block;
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <div class="logo">LifePulse</div>
+                <div class="nav-buttons">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+                    <button class="btn btn-secondary" onclick="window.location.href='index.html'">Home</button>
+                    <button class="btn btn-secondary" onclick="window.location.href='index.html'">Public Platform</button>
+                    <button class="btn btn-primary" onclick="window.location.href='index.html'">Login</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Dashboard -->
+    <div id="dashboard" class="page active">
+        <div class="dashboard">
+            <aside class="sidebar">
+                <div class="sidebar-brand">LifePulse</div>
+                <ul class="sidebar-nav">
+                    <li><a href="#" onclick="showDashboardSection('dashboard-home')" class="active"><span class="icon">🏠</span>Dashboard</a></li>
+                    <li><a href="reports.html"><span class="icon">📊</span>Reports</a></li>
+                    <li><a href="ai-analysis.html"><span class="icon">🤖</span>AI Analysis</a></li>
+                    <li><a href="hospitals.html"><span class="icon">🏥</span>Hospitals</a></li>
+                    <li><a href="profile.html"><span class="icon">👤</span>Profile</a></li>
+                    <li><a href="index.html" style="color: #EF4444;"><span class="icon">🚪</span>Logout</a></li>
+                </ul>
+            </aside>
+            <main class="main-content">
+                <div class="dashboard-header">
+                    <h1 style="color: var(--text-dark);">Welcome Back 👋</h1>
+                    <div style="display: flex; align-items: center; gap: 1rem;">
+                        <div class="search-box">
+                            <span class="search-icon">🔍</span>
+                            <input type="search" placeholder="Search...">
+                        </div>
+                        <div class="user-avatar">JD</div>
+                    </div>
+                </div>
+
+                <!-- Dashboard Home -->
+                <div id="dashboard-home" class="dashboard-section active">
+                    <div class="card">
+                        <h2>Quick Stats</h2>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-top: 1rem;">
+                            <button onclick="showDashboardSection('reports')" style="background: var(--bg-light); padding: 1rem; border-radius: 0.5rem; text-align: center; border: none; cursor: pointer; transition: all 0.3s ease; width: 100%;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                                <div style="font-size: 2rem; color: var(--primary-blue); margin-bottom: 0.5rem;">12</div>
+                                <div style="color: var(--text-light);">Total Reports</div>
+                            </button>
+                            <button onclick="showDashboardSection('ai-analysis')" style="background: var(--bg-light); padding: 1rem; border-radius: 0.5rem; text-align: center; border: none; cursor: pointer; transition: all 0.3s ease; width: 100%;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                                <div style="font-size: 2rem; color: var(--success); margin-bottom: 0.5rem;">3</div>
+                                <div style="color: var(--text-light);">Recent Analysis</div>
+                            </button>
+                            <button onclick="showDashboardSection('hospitals')" style="background: var(--bg-light); padding: 1rem; border-radius: 0.5rem; text-align: center; border: none; cursor: pointer; transition: all 0.3s ease; width: 100%;" onmouseover="this.style.transform='translateY(-2px)'; this.style.boxShadow='0 4px 12px rgba(0,0,0,0.1)';" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none';">
+                                <div style="font-size: 2rem; color: var(--warning); margin-bottom: 0.5rem;">5</div>
+                                <div style="color: var(--text-light);">Nearby Hospitals</div>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Reports Section -->
+                <div id="reports" class="dashboard-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">My Reports</h2>
+                            <button class="btn btn-primary">📤 Upload Report</button>
+                        </div>
+                        
+                        <div style="margin-bottom: 2rem;">
+                            <h3 style="margin-bottom: 1rem; color: var(--text-dark);">ABDM Linked Reports</h3>
+                            <div class="report-grid">
+                                <div class="report-item">
+                                    <div class="report-icon">📄</div>
+                                    <div class="report-info">
+                                        <h4>Blood Test Report.pdf</h4>
+                                        <small>From City Hospital • 15 Aug 2024</small>
+                                    </div>
+                                    <div class="report-actions">
+                                        <button class="btn-icon">👁️</button>
+                                        <button class="btn-icon">⬇️</button>
+                                    </div>
+                                </div>
+                                <div class="report-item">
+                                    <div class="report-icon">📄</div>
+                                    <div class="report-info">
+                                        <h4>X-Ray Chest Result.pdf</h4>
+                                        <small>From Metro Medical • 8 Aug 2024</small>
+                                    </div>
+                                    <div class="report-actions">
+                                        <button class="btn-icon">👁️</button>
+                                        <button class="btn-icon">⬇️</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div>
+                            <h3 style="margin-bottom: 1rem; color: var(--text-dark);">User Uploaded Reports</h3>
+                            <div class="report-grid">
+                                <div class="report-item">
+                                    <div class="report-icon">🖼️</div>
+                                    <div class="report-info">
+                                        <h4>prescription_scan.png</h4>
+                                        <small>Uploaded • 5/28/2024</small>
+                                    </div>
+                                    <div class="report-actions">
+                                        <button class="btn-icon">👁️</button>
+                                        <button class="btn-icon">⬇️</button>
+                                    </div>
+                                </div>
+                                <div class="report-item">
+                                    <div class="report-icon">📄</div>
+                                    <div class="report-info">
+                                        <h4>medical_history.pdf</h4>
+                                        <small>Uploaded • 5/20/2024</small>
+                                    </div>
+                                    <div class="report-actions">
+                                        <button class="btn-icon">👁️</button>
+                                        <button class="btn-icon">⬇️</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Analysis Section -->
+                <div id="ai-analysis" class="dashboard-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">AI Health Assistant</h2>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button class="btn btn-primary">Chat with AI</button>
+                                <button class="btn btn-secondary">Upload Report</button>
+                            </div>
+                        </div>
+                        
+                        <div class="chat-container">
+                            <div class="chat-messages" id="chatMessages">
+                                <div class="message">
+                                    <div class="message-content">
+                                        Hello! 👋 I'm your AI health assistant. How can I help you today?
+                                    </div>
+                                </div>
+                                <div class="message user">
+                                    <div class="message-content">
+                                        I have been experiencing fever
+                                    </div>
+                                </div>
+                                <div class="message">
+                                    <div class="message-content">
+                                        I understand you're experiencing a fever. That can be quite uncomfortable. I'm not a doctor, so I can't diagnose, but I can provide some general information. A fever is generally considered a temperature of 100.4°F (38°C) or higher. Common causes include infections, inflammation, or other medical conditions. I recommend monitoring your temperature, staying hydrated, and consulting a healthcare professional if symptoms persist or worsen.
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="chat-input">
+                                <input type="text" placeholder="Type your message..." id="chatInput">
+                                <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Hospitals Section -->
+                <div id="hospitals" class="dashboard-section">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Nearby Hospitals</h2>
+                            <button class="btn btn-primary">🔍 Find Hospitals</button>
+                        </div>
+                        <div class="map-container">
+                            <div class="map-placeholder">🗺️ Interactive Map Coming Soon</div>
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem;">
+                            <div class="hospital-card">
+                                <h4>City General Hospital</h4>
+                                <p>🏥 Multi-specialty hospital with 24/7 emergency services</p>
+                                <div class="hospital-stats">
+                                    <span class="stat-item">⭐ 4.5 Rating</span>
+                                    <span class="stat-item">📍 2.3 km away</span>
+                                    <span class="stat-item">🕒 Open 24/7</span>
+                                </div>
+                                <div class="doctors-list">
+                                    <div class="doctor-item">Dr. Sarah Johnson - Cardiology</div>
+                                    <div class="doctor-item">Dr. Michael Chen - Neurology</div>
+                                </div>
+                            </div>
+                            <div class="hospital-card">
+                                <h4>Metro Medical Center</h4>
+                                <p>🏥 Advanced healthcare facility with modern equipment</p>
+                                <div class="hospital-stats">
+                                    <span class="stat-item">⭐ 4.2 Rating</span>
+                                    <span class="stat-item">📍 3.8 km away</span>
+                                    <span class="stat-item">🕒 8AM - 10PM</span>
+                                </div>
+                                <div class="doctors-list">
+                                    <div class="doctor-item">Dr. Emily Davis - Pediatrics</div>
+                                    <div class="doctor-item">Dr. Robert Wilson - Orthopedics</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Profile Section -->
+                <div id="profile" class="dashboard-section">
+                    <div class="profile-header">
+                        <div class="profile-avatar">JD</div>
+                        <div class="profile-info">
+                            <h2>John Doe</h2>
+                            <p>Patient ID: MT-2024-001</p>
+                        </div>
+                    </div>
+                    <div class="info-grid">
+                        <div class="info-section">
+                            <h3>Personal Information</h3>
+                            <div class="info-item">
+                                <span class="info-icon">📧</span>
+                                <div>
+                                    <strong>Email:</strong> john.doe@email.com
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-icon">📱</span>
+                                <div>
+                                    <strong>Phone:</strong> +1 (555) 123-4567
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-icon">📅</span>
+                                <div>
+                                    <strong>Date of Birth:</strong> January 15, 1990
+                                </div>
+                            </div>
+                        </div>
+                        <div class="info-section">
+                            <h3>Medical Information</h3>
+                            <div class="info-item">
+                                <span class="info-icon">🩸</span>
+                                <div>
+                                    <strong>Blood Type:</strong> O+
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-icon">⚕️</span>
+                                <div>
+                                    <strong>Allergies:</strong> None reported
+                                </div>
+                            </div>
+                            <div class="info-item">
+                                <span class="info-icon">🏥</span>
+                                <div>
+                                    <strong>Primary Doctor:</strong> Dr. Sarah Johnson
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+        </div>
+    </div>
+
+    <script>
+        // Theme toggle functionality
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.body.setAttribute('data-theme', savedTheme);
+
+        // Dashboard section navigation
+        function showDashboardSection(sectionId) {
+            // Hide all dashboard sections
+            const sections = document.querySelectorAll('.dashboard-section');
+            sections.forEach(section => section.classList.remove('active'));
+
+            // Remove active class from sidebar links
+            const sidebarLinks = document.querySelectorAll('.sidebar-nav a');
+            sidebarLinks.forEach(link => link.classList.remove('active'));
+
+            // Show selected section
+            const targetSection = document.getElementById(sectionId);
+            if (targetSection) {
+                targetSection.classList.add('active');
+            }
+
+            // Add active class to clicked sidebar link
+            const clickedLink = document.querySelector(`[onclick="showDashboardSection('${sectionId}')"]`);
+            if (clickedLink) {
+                clickedLink.classList.add('active');
+            }
+        }
+
+        // Chat functionality
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+
+            if (message) {
+                // Add user message
+                const chatMessages = document.getElementById('chatMessages');
+                const userMessage = document.createElement('div');
+                userMessage.className = 'message user';
+                userMessage.innerHTML = `
+                    <div class="message-content">
+                        ${message}
+                    </div>
+                `;
+                chatMessages.appendChild(userMessage);
+
+                // Clear input
+                input.value = '';
+
+                // Simulate AI response (in real app, this would call an API)
+                setTimeout(() => {
+                    const aiMessage = document.createElement('div');
+                    aiMessage.className = 'message';
+                    aiMessage.innerHTML = `
+                        <div class="message-content">
+                            Thank you for your message. I'm processing your query about "${message}". In a real application, this would be sent to an AI service for analysis. For now, please consult with a healthcare professional for personalized medical advice.
+                        </div>
+                    `;
+                    chatMessages.appendChild(aiMessage);
+                    chatMessages.scrollTop = chatMessages.scrollHeight;
+                }, 1000);
+
+                // Scroll to bottom
+                chatMessages.scrollTop = chatMessages.scrollHeight;
+            }
+        }
+
+        // Allow sending message with Enter key
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatInput = document.getElementById('chatInput');
+            if (chatInput) {
+                chatInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        sendMessage();
+                    }
+                });
+            }
+        });
+
+        // Initialize dashboard on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            showDashboardSection('dashboard-home');
+        });
+    </script>
+</body>
+</html>

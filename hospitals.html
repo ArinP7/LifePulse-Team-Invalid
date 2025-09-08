@@ -1,0 +1,332 @@
+V<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LifePulse - Find Hospitals</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.css" />
+  <style>
+    :root {
+      --primary-blue: #3B82F6;
+      --light-blue: #EBF8FF;
+      --dark-blue: #1E40AF;
+      --text-dark: #1F2937;
+      --text-light: #6B7280;
+      --bg-light: #F9FAFB;
+      --bg-white: #FFFFFF;
+      --border: #E5E7EB;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+    }
+    [data-theme="dark"] {
+      --bg-light: #111827;
+      --bg-white: #1F2937;
+      --text-dark: #F9FAFB;
+      --text-light: #D1D5DB;
+      --border: #374151;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      background-color: var(--bg-light);
+      color: var(--text-dark);
+      display: flex;
+      min-height: 100vh;
+      transition: all 0.3s ease;
+    }
+    /* Sidebar */
+    .sidebar {
+      width: 220px;
+      background: linear-gradient(180deg, #2563eb, #3b82f6);
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+      position: fixed;
+      height: 100vh;
+    }
+    .sidebar h2 {
+      font-weight: bold;
+      font-size: 1.5rem;
+      margin-bottom: 2rem;
+      user-select: none;
+    }
+    .nav-links {
+      flex-grow: 1;
+    }
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      color: white;
+      text-decoration: none;
+      border-radius: 0.5rem;
+      margin-bottom: 0.5rem;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.3s ease;
+    }
+    .nav-links a:hover, .nav-links a.active {
+      background: #1e40af;
+    }
+    .logout-btn {
+      background: #ef4444;
+      padding: 0.75rem 1rem;
+      border-radius: 0.5rem;
+      text-align: center;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.3s ease;
+    }
+    .logout-btn:hover {
+      background: #b91c1c;
+    }
+    .theme-toggle {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      padding: 0.5rem;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-size: 1.2rem;
+      margin-bottom: 0.5rem;
+    }
+    /* Main content */
+    .main-content {
+      margin-left: 220px;
+      padding: 2rem;
+      flex-grow: 1;
+      background-color: var(--bg-light);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+    h1 {
+      color: var(--primary-blue);
+      margin-bottom: 1.5rem;
+      font-size: 2rem;
+      font-weight: 700;
+      user-select: none;
+    }
+    .inputs {
+      background: var(--bg-white);
+      padding: 1.5rem;
+      border-radius: 1rem;
+      margin-bottom: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    }
+    .inputs input {
+      padding: 0.75rem;
+      flex: 1;
+      min-width: 250px;
+      border: 2px solid var(--border);
+      border-radius: 0.5rem;
+      font-size: 1rem;
+      transition: border-color 0.3s ease;
+    }
+    .inputs input:focus {
+      outline: none;
+      border-color: var(--primary-blue);
+    }
+    .inputs button {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+      color: white;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    }
+    .inputs button:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    #map {
+      height: 600px;
+      width: 100%;
+      border-radius: 1rem;
+      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+      flex-grow: 1;
+      border: 2px solid var(--border);
+    }
+    /* Responsive */
+    @media (max-width: 768px) {
+      .main-content {
+        margin-left: 0;
+        padding: 1rem;
+      }
+      .inputs {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .inputs input {
+        min-width: auto;
+      }
+      #map {
+        height: 400px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar">
+    <h2>LifePulse</h2>
+    <nav class="nav-links">
+      <a href="dashboard.html">🏠 Dashboard</a>
+      <a href="reports.html">📄 Reports</a>
+      <a href="ai-analysis.html">🤖 AI Analysis</a>
+      <a href="hospitals.html" class="active">🏥 Hospitals</a>
+      <a href="profile.html">👤 Profile</a>
+    </nav>
+    <!-- Removed theme toggle button as per user request -->
+    <button class="logout-btn" onclick="logout()">Logout</button>
+  </div>
+  <main class="main-content">
+    <h1>Find Nearby Hospitals & Medical Shops</h1>
+    <div class="inputs">
+      <input type="text" id="start" placeholder="Enter Start Address or use GPS" />
+      <input type="text" id="end" placeholder="Enter Destination Address" />
+      <button onclick="useMyLocation()">Use My Location</button>
+      <button onclick="findRoute()">Find Route</button>
+      <button onclick="removeRoute()">Remove Route</button>
+      <button onclick="resetMap()">Reset Map</button>
+    </div>
+    <div id="map"></div>
+  </main>
+
+  <script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet-routing-machine/dist/leaflet-routing-machine.min.js"></script>
+  <script>
+    var map = L.map('map').setView([22.5726, 88.3639], 12); // Default: Kolkata
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      attribution: '© OpenStreetMap contributors',
+      maxZoom: 19
+    }).addTo(map);
+
+    var routingControl;
+    var markers = [];
+    var myLocation = null;
+
+      // Geocode function (address -> lat/lng)
+      function geocode(address) {
+        return fetch("https://nominatim.openstreetmap.org/search?format=json&q=" + encodeURIComponent(address))
+          .then(res => res.json())
+          .then(data => data.length > 0 ? [parseFloat(data[0].lat), parseFloat(data[0].lon)] : null);
+      }
+
+    // Detect my location
+    function useMyLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+          myLocation = [pos.coords.latitude, pos.coords.longitude];
+          document.getElementById("start").value = "My Location";
+          L.marker(myLocation, {icon: L.icon({iconUrl: "https://cdn-icons-png.flaticon.com/512/64/64113.png", iconSize: [30, 30]})})
+            .addTo(map)
+            .bindPopup("📍 You are here")
+            .openPopup();
+          map.setView(myLocation, 14);
+          showNearbyHospitals();
+        }, () => alert("Could not access GPS"));
+      } else {
+        alert("Geolocation not supported.");
+      }
+    }
+
+    // Find route A → B
+    async function findRoute() {
+      var startInput = document.getElementById("start").value;
+      var endInput = document.getElementById("end").value;
+
+      if (!endInput) return alert("Enter destination address");
+
+      let startCoords;
+      if (startInput === "My Location" && myLocation) {
+        startCoords = myLocation;
+      } else {
+        startCoords = await geocode(startInput);
+      }
+      let endCoords = await geocode(endInput);
+
+      if (startCoords && endCoords) {
+        removeRoute();
+        routingControl = L.Routing.control({
+          waypoints: [L.latLng(startCoords[0], startCoords[1]), L.latLng(endCoords[0], endCoords[1])],
+          routeWhileDragging: true,
+          showAlternatives: true // show another optional route
+        }).addTo(map);
+
+        markers.push(L.marker(startCoords).addTo(map).bindPopup("Start").openPopup());
+        markers.push(L.marker(endCoords).addTo(map).bindPopup("Destination"));
+        map.fitBounds([startCoords, endCoords]);
+      }
+    }
+
+    // Show nearby hospitals & medical shops using Overpass API
+    function showNearbyHospitals() {
+      if (!myLocation) return;
+      let [lat, lon] = myLocation;
+      let query = "[out:json];\
+        (\
+          node[\"amenity\"=\"hospital\"](around:2000," + lat + "," + lon + ");\
+          node[\"amenity\"=\"pharmacy\"](around:2000," + lat + "," + lon + ");\
+        );\
+        out;";
+      fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: query })
+        .then(res => res.json())
+        .then(data => {
+          data.elements.forEach(el => {
+            if (el.lat && el.lon) {
+              let type = el.tags.amenity === "hospital" ? "🏥 Hospital" : "💊 Pharmacy";
+              L.marker([el.lat, el.lon], {icon: L.icon({iconUrl: "https://cdn-icons-png.flaticon.com/512/684/684908.png", iconSize: [25, 25]})})
+                .addTo(map)
+                .bindPopup(type + "<br>" + (el.tags.name || "Unnamed"));
+            }
+          });
+        });
+    }
+
+    // Remove route + markers
+    function removeRoute() {
+      if (routingControl) { map.removeControl(routingControl); routingControl = null; }
+      markers.forEach(m => map.removeLayer(m));
+      markers = [];
+    }
+
+    // Reset map to default
+    function resetMap() {
+      removeRoute();
+      map.setView([22.5726, 88.3639], 12);
+    }
+
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        window.location.href = 'index.html';
+      }
+    }
+
+    // Theme toggle functionality for dark mode
+    function toggleTheme() {
+      const body = document.body;
+      const currentTheme = body.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      body.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+    }
+
+    // Load saved theme on page load
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.body.setAttribute('data-theme', savedTheme);
+  </script>
+</body>
+</html>

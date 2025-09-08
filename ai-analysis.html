@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LifePulse - AI Health Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #3B82F6;
+            --light-blue: #EBF8FF;
+            --dark-blue: #1E40AF;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --bg-light: #F9FAFB;
+            --bg-white: #FFFFFF;
+            --border: #E5E7EB;
+            --success: #10B981;
+            --warning: #F59E0B;
+            --danger: #EF4444;
+        }
+
+        [data-theme="dark"] {
+            --bg-light: #111827;
+            --bg-white: #1F2937;
+            --text-dark: #F9FAFB;
+            --text-light: #D1D5DB;
+            --border: #374151;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-light);
+            color: var(--text-dark);
+            transition: all 0.3s ease;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .nav-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 0.5rem 1.5rem;
+            border: none;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--dark-blue);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-light);
+            border: 1px solid var(--border);
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-light);
+        }
+
+        .theme-toggle {
+            background: var(--bg-light);
+            border: 1px solid var(--border);
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            cursor: pointer;
+            font-size: 1.2rem;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem;
+            background: var(--bg-light);
+            min-height: calc(100vh - 80px);
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 2rem;
+            font-weight: bold;
+            color: var(--text-dark);
+        }
+
+        /* Cards */
+        .card {
+            background: var(--bg-white);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            border: 1px solid var(--border);
+            margin-bottom: 1.5rem;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .card-title {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        /* Chat */
+        .chat-container {
+            height: 600px;
+            display: flex;
+            flex-direction: column;
+            border: 1px solid var(--border);
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background: var(--bg-light);
+        }
+
+        .message {
+            margin-bottom: 1rem;
+            max-width: 80%;
+        }
+
+        .message.user {
+            margin-left: auto;
+        }
+
+        .message-content {
+            padding: 0.75rem 1rem;
+            border-radius: 1rem;
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+        }
+
+        .message.user .message-content {
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+        }
+
+        .chat-input {
+            display: flex;
+            gap: 0.5rem;
+            padding: 1rem;
+            border-top: 1px solid var(--border);
+            background: var(--bg-white);
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 2rem;
+            background: var(--bg-light);
+        }
+
+        .chat-input input:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+        }
+
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .action-card {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            border-radius: 0.5rem;
+            padding: 1rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .action-card:hover {
+            border-color: var(--primary-blue);
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .action-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .action-title {
+            font-weight: 600;
+            color: var(--text-dark);
+            margin-bottom: 0.25rem;
+        }
+
+        .action-desc {
+            color: var(--text-light);
+            font-size: 0.875rem;
+        }
+
+        /* Typing Indicator */
+        .typing-indicator {
+            display: none;
+            padding: 0.75rem 1rem;
+            margin-bottom: 1rem;
+            max-width: 80%;
+        }
+
+        .typing-indicator .message-content {
+            background: var(--bg-light);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .typing-dots {
+            display: flex;
+            gap: 0.25rem;
+        }
+
+        .typing-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--text-light);
+            animation: typing 1.4s infinite;
+        }
+
+        .typing-dot:nth-child(2) {
+            animation-delay: 0.2s;
+        }
+
+        .typing-dot:nth-child(3) {
+            animation-delay: 0.4s;
+        }
+
+        @keyframes typing {
+            0%, 60%, 100% {
+                transform: translateY(0);
+            }
+            30% {
+                transform: translateY(-10px);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+
+            .chat-container {
+                height: 500px;
+            }
+
+            .message {
+                max-width: 90%;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container">
+            <div class="nav-content">
+                <div class="logo">LifePulse</div>
+                <div class="nav-buttons">
+                    <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+                    <button class="btn btn-secondary" onclick="window.location.href='index.html'">Home</button>
+                    <button class="btn btn-secondary" onclick="window.location.href='dashboard.html'">Dashboard</button>
+                    <button class="btn btn-primary" onclick="window.location.href='index.html'">Login</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">AI Health Assistant</h1>
+                    <p style="color: var(--text-light); margin-top: 0.5rem;">Get instant health insights and medical guidance powered by AI</p>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button class="btn btn-secondary" onclick="clearChat()">🗑️ Clear Chat</button>
+                    <button class="btn btn-primary" onclick="uploadReport()">📤 Upload Report</button>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="action-card" onclick="sendQuickMessage('symptom_checker')">
+                    <div class="action-icon">🔍</div>
+                    <div class="action-title">Symptom Checker</div>
+                    <div class="action-desc">Describe your symptoms for initial assessment</div>
+                </div>
+                <div class="action-card" onclick="sendQuickMessage('medication_info')">
+                    <div class="action-icon">💊</div>
+                    <div class="action-title">Medication Info</div>
+                    <div class="action-desc">Learn about your medications and interactions</div>
+                </div>
+                <div class="action-card" onclick="sendQuickMessage('health_tips')">
+                    <div class="action-icon">💡</div>
+                    <div class="action-title">Health Tips</div>
+                    <div class="action-desc">Get personalized health and wellness advice</div>
+                </div>
+                <div class="action-card" onclick="sendQuickMessage('emergency_help')">
+                    <div class="action-icon">🚨</div>
+                    <div class="action-title">Emergency Help</div>
+                    <div class="action-desc">Know when to seek immediate medical attention</div>
+                </div>
+            </div>
+
+            <!-- AI Chat -->
+            <div class="card">
+                <div class="card-header">
+                    <h2 class="card-title">AI Health Assistant</h2>
+                    <div style="display: flex; align-items: center; gap: 0.5rem;">
+                        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--success);"></span>
+                        <span style="color: var(--text-light); font-size: 0.875rem;">Online</span>
+                    </div>
+                </div>
+
+                <div class="chat-container">
+                    <div class="chat-messages" id="chatMessages">
+                        <div class="message">
+                            <div class="message-content">
+                                <strong>MediBot 🤖</strong><br>
+                                Hello! I'm your AI health assistant. I can help you with:
+                                <ul style="margin-top: 0.5rem; padding-left: 1rem;">
+                                    <li>Symptom analysis and health insights</li>
+                                    <li>Medication information and interactions</li>
+                                    <li>General health and wellness advice</li>
+                                    <li>Understanding medical reports</li>
+                                </ul>
+                                <br>
+                                <em>Remember: I'm not a substitute for professional medical advice. Always consult healthcare providers for serious concerns.</em>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="typing-indicator" id="typingIndicator">
+                        <div class="message-content">
+                            <strong>MediBot 🤖</strong> is typing
+                            <div class="typing-dots">
+                                <div class="typing-dot"></div>
+                                <div class="typing-dot"></div>
+                                <div class="typing-dot"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="chat-input">
+                        <input type="text" placeholder="Ask me anything about your health..." id="chatInput">
+                        <button class="btn btn-primary" onclick="sendMessage()">Send</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // Theme toggle functionality
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.body.setAttribute('data-theme', savedTheme);
+
+        // Chat functionality
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const message = input.value.trim();
+
+            if (message) {
+                // Add user message
+                addMessage(message, 'user');
+                input.value = '';
+
+                // Show typing indicator
+                showTypingIndicator();
+
+                // Simulate AI response
+                setTimeout(() => {
+                    hideTypingIndicator();
+                    const response = generateAIResponse(message);
+                    addMessage(response, 'ai');
+                }, 1500 + Math.random() * 1000);
+            }
+        }
+
+        function addMessage(content, sender) {
+            const chatMessages = document.getElementById('chatMessages');
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender === 'user' ? 'user' : ''}`;
+
+            const prefix = sender === 'ai' ? '<strong>MediBot 🤖</strong><br>' : '';
+
+            messageDiv.innerHTML = `
+                <div class="message-content">
+                    ${prefix}${content}
+                </div>
+            `;
+
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function showTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'block';
+        }
+
+        function hideTypingIndicator() {
+            document.getElementById('typingIndicator').style.display = 'none';
+        }
+
+        function generateAIResponse(message) {
+            const responses = [
+                "Thank you for sharing that information. Based on what you've described, I recommend consulting with a healthcare professional for a proper diagnosis. In the meantime, here are some general suggestions...",
+                "I understand your concern. While I can provide general information, please remember that I'm not a doctor. For personalized medical advice, it's important to speak with a qualified healthcare provider.",
+                "That's a good question! Here's some general information that might help. However, for specific medical advice related to your situation, please consult a healthcare professional.",
+                "I'm here to help provide general health information. For your specific situation, I strongly recommend speaking with a doctor or healthcare provider who can give you personalized guidance.",
+                "Thank you for asking. While I can share general health knowledge, please remember that I'm an AI assistant and not a substitute for professional medical care."
+            ];
+
+            return responses[Math.floor(Math.random() * responses.length)];
+        }
+
+        function sendQuickMessage(type) {
+            const messages = {
+                symptom_checker: "I want to check my symptoms. Can you help me understand what might be causing my health concerns?",
+                medication_info: "Can you tell me about my medications and any potential interactions I should be aware of?",
+                health_tips: "What are some general health tips and wellness advice I can follow?",
+                emergency_help: "When should I seek emergency medical attention? What are the signs of a medical emergency?"
+            };
+
+            const input = document.getElementById('chatInput');
+            input.value = messages[type];
+            sendMessage();
+        }
+
+        function clearChat() {
+            if (confirm('Are you sure you want to clear the chat?')) {
+                document.getElementById('chatMessages').innerHTML = `
+                    <div class="message">
+                        <div class="message-content">
+                            <strong>MediBot 🤖</strong><br>
+                            Chat cleared. How can I help you today?
+                        </div>
+                    </div>
+                `;
+            }
+        }
+
+        function uploadReport() {
+            alert('In a real application, this would open a file upload dialog for medical reports. The AI could then analyze the uploaded documents.');
+        }
+
+        // Allow sending message with Enter key
+        document.addEventListener('DOMContentLoaded', function() {
+            const chatInput = document.getElementById('chatInput');
+            if (chatInput) {
+                chatInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                        sendMessage();
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>LifePulse - Emergency Blood</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary-blue: #3B82F6;
+      --light-blue: #EBF8FF;
+      --dark-blue: #1E40AF;
+      --text-dark: #1F2937;
+      --text-light: #6B7280;
+      --bg-light: #F9FAFB;
+      --bg-white: #FFFFFF;
+      --border: #E5E7EB;
+      --success: #10B981;
+      --warning: #F59E0B;
+      --danger: #EF4444;
+      --shadow: rgba(0, 0, 0, 0.1);
+    }
+
+    [data-theme="dark"] {
+      --bg-light: #111827;
+      --bg-white: #1F2937;
+      --text-dark: #F9FAFB;
+      --text-light: #D1D5DB;
+      --border: #374151;
+      --shadow: rgba(0, 0, 0, 0.3);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg-light);
+      color: var(--text-dark);
+      transition: all 0.3s ease;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    /* Sidebar */
+    .sidebar {
+      width: 280px;
+      background: linear-gradient(135deg, var(--primary-blue), var(--dark-blue));
+      color: white;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem;
+      position: fixed;
+      height: 100vh;
+      box-shadow: 2px 0 10px var(--shadow);
+      z-index: 100;
+    }
+
+    .sidebar-header {
+      margin-bottom: 2rem;
+    }
+
+    .sidebar h2 {
+      font-weight: bold;
+      font-size: 1.75rem;
+      margin-bottom: 0.5rem;
+      user-select: none;
+    }
+
+    .sidebar-subtitle {
+      font-size: 0.875rem;
+      opacity: 0.8;
+    }
+
+    .nav-links {
+      flex-grow: 1;
+    }
+
+    .nav-links a {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.875rem 1rem;
+      color: white;
+      text-decoration: none;
+      border-radius: 0.75rem;
+      margin-bottom: 0.5rem;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.3s ease;
+      position: relative;
+    }
+
+    .nav-links a:hover {
+      background: rgba(255, 255, 255, 0.1);
+      transform: translateX(5px);
+    }
+
+    .nav-links a.active {
+      background: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    .nav-links a.active::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 4px;
+      height: 60%;
+      background: white;
+      border-radius: 2px;
+    }
+
+    .sidebar-footer {
+      margin-top: auto;
+    }
+
+    .logout-btn {
+      background: rgba(255, 255, 255, 0.1);
+      padding: 0.875rem 1rem;
+      border-radius: 0.75rem;
+      text-align: center;
+      font-weight: 500;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.3s ease;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .logout-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    /* Main content */
+    .main-content {
+      margin-left: 280px;
+      padding: 2rem;
+      flex-grow: 1;
+      background: var(--bg-light);
+      min-height: 100vh;
+    }
+
+    .page-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .page-title {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin: 0;
+    }
+
+    .page-subtitle {
+      font-size: 1rem;
+      color: var(--text-light);
+      margin-top: 0.5rem;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 1rem;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 0.75rem 1.5rem;
+      border: none;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: all 0.3s ease;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: center;
+    }
+
+    .btn-primary {
+      background: var(--primary-blue);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--dark-blue);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+    }
+
+    .btn-secondary {
+      background: var(--bg-white);
+      color: var(--text-dark);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-light);
+      transform: translateY(-2px);
+    }
+
+    .theme-toggle {
+      background: var(--bg-white);
+      border: 1px solid var(--border);
+      padding: 0.75rem;
+      border-radius: 0.75rem;
+      cursor: pointer;
+      font-size: 1.25rem;
+      transition: all 0.3s ease;
+    }
+
+    .theme-toggle:hover {
+      transform: scale(1.05);
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    /* Stats Cards */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+    }
+
+    .stat-card {
+      background: var(--bg-white);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px var(--shadow);
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--shadow);
+    }
+
+    .stat-icon {
+      font-size: 2rem;
+      margin-bottom: 1rem;
+      display: block;
+    }
+
+    .stat-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary-blue);
+      margin-bottom: 0.5rem;
+    }
+
+    .stat-label {
+      font-size: 0.875rem;
+      color: var(--text-light);
+      font-weight: 500;
+    }
+
+    /* Blood Donor List */
+    .donor-section {
+      background: var(--bg-white);
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 1px 3px var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .section-title {
+      font-size: 1.5rem;
+      font-weight: 600;
+      color: var(--text-dark);
+    }
+
+    .donor-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .donor-card {
+      background: var(--bg-light);
+      border-radius: 0.75rem;
+      padding: 1.5rem;
+      border: 1px solid var(--border);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .donor-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--shadow);
+      border-color: var(--primary-blue);
+    }
+
+    .donor-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 4px;
+      height: 100%;
+      background: var(--primary-blue);
+    }
+
+    .donor-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .donor-icon {
+      font-size: 2rem;
+      margin-right: 1rem;
+      color: var(--primary-blue);
+    }
+
+    .donor-info h3 {
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 0.25rem;
+    }
+
+    .blood-group {
+      display: inline-block;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      background: rgba(239, 68, 68, 0.1);
+      color: var(--danger);
+    }
+
+    .donor-details {
+      margin-bottom: 1rem;
+    }
+
+    .detail-item {
+      display: flex;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--text-light);
+    }
+
+    .detail-icon {
+      margin-right: 0.5rem;
+      width: 16px;
+    }
+
+    .donor-actions {
+      display: flex;
+      gap: 0.5rem;
+    }
+
+    .btn-sm {
+      padding: 0.5rem 1rem;
+      font-size: 0.75rem;
+      border-radius: 0.5rem;
+    }
+
+    /* Map Section */
+    .map-section {
+      background: var(--bg-white);
+      border-radius: 1rem;
+      padding: 2rem;
+      box-shadow: 0 1px 3px var(--shadow);
+      border: 1px solid var(--border);
+    }
+
+    .map-container {
+      height: 500px;
+      border-radius: 0.75rem;
+      overflow: hidden;
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    /* Search and Filters */
+    .filters-section {
+      background: var(--bg-white);
+      border-radius: 1rem;
+      padding: 1.5rem;
+      box-shadow: 0 1px 3px var(--shadow);
+      border: 1px solid var(--border);
+      margin-bottom: 2rem;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .filter-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text-dark);
+      margin-bottom: 0.5rem;
+    }
+
+    .filter-select {
+      padding: 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: var(--bg-white);
+      color: var(--text-dark);
+      font-size: 0.875rem;
+    }
+
+    .search-input {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 0.5rem;
+      background: var(--bg-white);
+      color: var(--text-dark);
+      font-size: 0.875rem;
+      width: 100%;
+    }
+
+    /* Emergency Request Button */
+    .emergency-request {
+      position: fixed;
+      bottom: 2rem;
+      right: 2rem;
+      z-index: 1000;
+    }
+
+    .emergency-btn {
+      background: var(--danger);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 80px;
+      height: 80px;
+      font-size: 1.5rem;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(239, 68, 68, 0.3);
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .emergency-btn:hover {
+      transform: scale(1.1);
+      box-shadow: 0 6px 20px rgba(239, 68, 68, 0.4);
+    }
+
+    .emergency-btn:active {
+      transform: scale(0.95);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        flex-direction: row;
+        padding: 1rem;
+        overflow-x: auto;
+      }
+
+      .main-content {
+        margin-left: 0;
+        padding: 1rem;
+      }
+
+      .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+      }
+
+      .donor-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+
+      .donor-actions {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .donor-actions {
+        flex-direction: column;
+      }
+    }
+  </style>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
+    integrity="sha512-o9N1j7k6bM6Q5bQ5bQ5bQ5bQ5bQ5bQ5bQ5bQ=="
+    crossorigin=""/>
+  </head>
+  <body data-theme="light">
+  <!-- Sidebar -->
+  <div class="sidebar">
+    <div class="sidebar-header">
+      <h2>LifePulse</h2>
+      <div class="sidebar-subtitle">Emergency Services</div>
+    </div>
+
+    <nav class="nav-links">
+      <a href="index.html">🏠 Home</a>
+      <a href="dashboard.html">📊 Dashboard</a>
+      <a href="reports.html">📄 Reports</a>
+      <a href="hospitals.html">🏥 Hospitals</a>
+      <a href="ambulance.html">🚑 Ambulance</a>
+      <a href="emergency-blood.html" class="active">🩸 Emergency Blood</a>
+      <a href="profile.html">👤 Profile</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <button class="logout-btn" onclick="logout()">🚪 Logout</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <!-- Page Header -->
+    <div class="page-header">
+      <div>
+        <h1 class="page-title">🩸 Emergency Blood Services</h1>
+        <p class="page-subtitle">Find and connect with blood donors in your area</p>
+      </div>
+      <div class="header-actions">
+        <button class="theme-toggle" onclick="toggleTheme()" title="Toggle Theme">🌓</button>
+        <button class="btn btn-primary" onclick="requestBlood()">
+          🩸 Request Blood
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-icon">🩸</span>
+        <div class="stat-value" id="totalDonors">156</div>
+        <div class="stat-label">Total Donors</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">✅</span>
+        <div class="stat-value" id="availableDonors">89</div>
+        <div class="stat-label">Available Now</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">⏱️</span>
+        <div class="stat-value" id="avgResponseTime">12</div>
+        <div class="stat-label">Min Response Time</div>
+      </div>
+      <div class="stat-card">
+        <span class="stat-icon">📍</span>
+        <div class="stat-value" id="activeRequests">23</div>
+        <div class="stat-label">Active Requests</div>
+      </div>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-section">
+      <div class="filters-grid">
+        <div class="filter-group">
+          <label class="filter-label">Search Location</label>
+          <input type="text" class="search-input" id="locationSearch" placeholder="Enter city or area...">
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Blood Group</label>
+          <select class="filter-select" id="bloodGroup">
+            <option value="all">All Blood Groups</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Availability</label>
+          <select class="filter-select" id="availability">
+            <option value="all">All Status</option>
+            <option value="available">Available</option>
+            <option value="busy">Busy</option>
+            <option value="unavailable">Unavailable</option>
+          </select>
+        </div>
+        <div class="filter-group">
+          <label class="filter-label">Distance</label>
+          <select class="filter-select" id="distance">
+            <option value="all">Any Distance</option>
+            <option value="5">Within 5 km</option>
+            <option value="10">Within 10 km</option>
+            <option value="25">Within 25 km</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- Blood Donors Section -->
+    <div class="donor-section">
+      <div class="section-header">
+        <h2 class="section-title">Available Blood Donors</h2>
+        <button class="btn btn-secondary" onclick="refreshDonors()">
+          🔄 Refresh
+        </button>
+      </div>
+
+      <div class="donor-grid" id="donorGrid">
+        <!-- Donor cards will be populated by JavaScript -->
+      </div>
+    </div>
+
+    <!-- Map Section -->
+    <div class="map-section">
+      <div class="section-header">
+        <h2 class="section-title">Donor Locations</h2>
+        <div class="header-actions">
+          <button class="btn btn-secondary btn-sm" onclick="useMyLocation()">
+            📍 Use My Location
+          </button>
+          <button class="btn btn-secondary btn-sm" onclick="resetMap()">
+            🔄 Reset Map
+          </button>
+        </div>
+      </div>
+      <div class="map-container">
+        <div id="map"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Emergency Request Button -->
+  <div class="emergency-request">
+    <button class="emergency-btn" onclick="emergencyBloodRequest()" title="Emergency Blood Request">
+      🩸
+    </button>
+  </div>
+  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"
+    integrity="sha512-o9N1j7k6bM6Q5bQ5bQ5bQ5bQ5bQ5bQ5bQ=="
+    crossorigin=""></script>
+  <script>
+    function logout() {
+      if (confirm('Are you sure you want to logout?')) {
+        window.location.href = 'index.html';
+      }
+    }
+
+    var map = L.map('map').setView([20.5937, 78.9629], 5); // Centered on India
+
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+      maxZoom: 18,
+      attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    var myLocation = null;
+    var bloodMarkers = [];
+
+    // Function: detect user location
+    function useMyLocation() {
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(pos => {
+          myLocation = [pos.coords.latitude, pos.coords.longitude];
+          L.marker(myLocation, {
+            icon: L.icon({
+              iconUrl: "https://cdn-icons-png.flaticon.com/512/64/64113.png",
+              iconSize: [30, 30]
+            })
+          }).addTo(map).bindPopup("📍 You are here").openPopup();
+          map.setView(myLocation, 14);
+          findBloodDonors();
+        }, () => alert("Could not access GPS"));
+      } else {
+        alert("Geolocation not supported.");
+      }
+    }
+
+    // Function: search nearby blood donation centers
+    function findBloodDonors() {
+      if (!myLocation) return;
+      let [lat, lon] = myLocation;
+
+      let query = `
+        [out:json];
+        (
+          node["amenity"="blood_donation"](around:5000,${lat},${lon});
+          node["healthcare"="blood_donation"](around:5000,${lat},${lon});
+        );
+        out;`;
+
+      fetch("https://overpass-api.de/api/interpreter", { method: "POST", body: query })
+        .then(res => res.json())
+        .then(data => {
+          if (bloodMarkers.length) {
+            bloodMarkers.forEach(m => map.removeLayer(m));
+            bloodMarkers = [];
+          }
+
+          data.elements.forEach(el => {
+            if (el.lat && el.lon) {
+              let marker = L.marker([el.lat, el.lon], {
+                icon: L.icon({
+                  iconUrl: "https://cdn-icons-png.flaticon.com/512/616/616490.png", // 🩸 blood drop icon
+                  iconSize: [28, 28]
+                })
+              })
+              .addTo(map)
+              .bindPopup("🩸 Blood Donation Center<br>" + (el.tags.name || "Unnamed"));
+
+              bloodMarkers.push(marker);
+            }
+          });
+
+          if (data.elements.length === 0) {
+            alert("No blood donor centers found nearby (within 5km).");
+          }
+        });
+    }
+
+    // Reset map
+    function resetMap() {
+      map.setView([20.5937, 78.9629], 5);
+      bloodMarkers.forEach(m => map.removeLayer(m));
+      bloodMarkers = [];
+    }
+
+    // Dark mode support
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    document.body.setAttribute('data-theme', savedTheme);
+
+    // Update theme toggle button icon based on saved theme
+    const themeToggleBtn = document.querySelector('.theme-toggle');
+    if (themeToggleBtn) {
+      themeToggleBtn.textContent = savedTheme === 'dark' ? '🌙' : '🌓';
+    }
+
+    // Theme toggle function to switch themes and update button icon
+    function toggleTheme() {
+      const body = document.body;
+      const currentTheme = body.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      body.setAttribute('data-theme', newTheme);
+      localStorage.setItem('theme', newTheme);
+      if (themeToggleBtn) {
+        themeToggleBtn.textContent = newTheme === 'dark' ? '🌙' : '🌓';
+      }
+      // Additional dark mode map tile updates can be added here
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LifePulse - Home</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary-blue: #2563eb;
+            --primary-blue-dark: #1e40af;
+            --bg-dark: #1e293b;
+            --text-light: #ffffff;
+            --text-white: #ffffff;
+            --border-radius: 0.5rem;
+            --btn-padding: 0.75rem 2rem;
+            --btn-font-weight: 600;
+            --btn-border-radius: 9999px;
+        }
+
+        [data-theme="dark"] {
+            --bg-light: var(--bg-dark);
+            --bg-white: var(--bg-dark);
+            --text-dark: var(--text-white);
+            --text-light: var(--text-light);
+            --border: #374151;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: var(--bg-dark);
+            color: var(--text-white);
+            transition: all 0.3s ease;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .navbar {
+            background: var(--bg-dark);
+            border-bottom: 1px solid #334155;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--primary-blue);
+            cursor: pointer;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .btn-contact {
+            background: transparent;
+            color: var(--text-light);
+            border: 1px solid #334155;
+            border-radius: var(--border-radius);
+            padding: var(--btn-padding);
+            font-weight: var(--btn-font-weight);
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-contact:hover {
+            background: #334155;
+        }
+
+        .btn {
+            padding: var(--btn-padding);
+            border: none;
+            border-radius: var(--btn-border-radius);
+            cursor: pointer;
+            font-size: 0.875rem;
+            font-weight: var(--btn-font-weight);
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: var(--text-white);
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-blue-dark);
+        }
+
+        .btn-secondary {
+            background: transparent;
+            color: var(--text-light);
+            border: 1px solid #334155;
+            border-radius: var(--border-radius);
+            padding: var(--btn-padding);
+            font-weight: var(--btn-font-weight);
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .btn-secondary:hover {
+            background: #334155;
+        }
+
+        .theme-toggle {
+            background: #334155;
+            border: none;
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            cursor: pointer;
+            font-size: 1.2rem;
+            color: var(--text-light);
+            transition: background-color 0.3s ease;
+        }
+
+        .theme-toggle:hover {
+            background: #475569;
+        }
+
+        .hero {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 4rem 2rem;
+            text-align: center;
+            background: linear-gradient(90deg, var(--primary-blue), var(--primary-blue-dark));
+            margin: 2rem auto;
+            border-radius: 1rem;
+            max-width: 900px;
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.5);
+            color: var(--text-white);
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            font-weight: 700;
+        }
+
+        .hero p {
+            font-size: 1.125rem;
+            margin-bottom: 2rem;
+            max-width: 600px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .hero-buttons a {
+            text-decoration: none;
+            border-radius: var(--btn-border-radius);
+            padding: var(--btn-padding);
+            font-weight: var(--btn-font-weight);
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+        }
+
+        .hero-buttons a.login-btn {
+            background-color: var(--text-white);
+            color: var(--primary-blue);
+        }
+
+        .hero-buttons a.login-btn:hover {
+            background-color: #e0e7ff;
+        }
+
+        .hero-buttons a.register-btn {
+            background-color: transparent;
+            color: var(--text-white);
+            border: 2px solid var(--text-white);
+        }
+
+        .hero-buttons a.register-btn:hover {
+            background-color: rgba(255, 255, 255, 0.2);
+        }
+
+        h2 {
+            font-weight: 700;
+            color: var(--text-white);
+            margin-bottom: 1rem;
+        }
+
+        .features {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+            max-width: 900px;
+            margin: 0 auto 4rem auto;
+        }
+
+        .feature-card {
+            background: #334155;
+            border-radius: 0.75rem;
+            padding: 1.5rem;
+            width: 200px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.3);
+            cursor: default;
+            color: var(--text-white);
+            text-align: center;
+            transition: background-color 0.3s ease;
+        }
+
+        .feature-card:hover {
+            background-color: #475569;
+        }
+
+        .feature-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .feature-title {
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin-bottom: 0.25rem;
+        }
+
+        .feature-description {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .hero h1 {
+                font-size: 2rem;
+            }
+
+            .hero p {
+                font-size: 1rem;
+            }
+
+            .features {
+                flex-direction: column;
+                align-items: center;
+            }
+        }
+    </style>
+</head>
+<body data-theme="light">
+    <nav class="navbar">
+        <div class="logo" onclick="goToDashboard()">LifePulse</div>
+        <div class="nav-buttons">
+            <button class="theme-toggle" onclick="toggleTheme()">🌓</button>
+            <button class="btn btn-secondary" onclick="goToDashboard()">Dashboard</button>
+            <button class="btn btn-contact" onclick="goToContact()">Contact Us</button>
+            <button class="btn btn-primary" onclick="login()">Login</button>
+        </div>
+    </nav>
+
+    <main class="hero" style="height: 100vh; display: flex; align-items: center; justify-content: center;">
+        <section style="width: 100%; max-width: 900px; margin: 0 auto; background: #f0f4ff; padding: 3rem 2rem; border-radius: 1rem; text-align: center;">
+            <h1 style="font-size: 2.5rem; font-weight: 700; color: #1e40af; margin-bottom: 1rem;">Welcome to LifePulse</h1>
+            <p style="font-size: 1.125rem; color: #374151; margin-bottom: 2rem;">
+                Saving lives with speed & Emergency care at your fingertips. Brought to you by Team Invalid.
+            </p>
+            <div style="margin-bottom: 3rem;">
+                <a href="login.html" style="background-color: #2563eb; color: white; padding: 0.75rem 2rem; border-radius: 9999px; font-weight: 600; text-decoration: none; margin-right: 1rem;">Login</a>
+                <a href="signup.html" style="background-color: white; color: #2563eb; padding: 0.75rem 2rem; border-radius: 9999px; font-weight: 600; text-decoration: none; border: 2px solid #2563eb;">Register</a>
+            </div>
+            <h2 style="font-weight: 700; color: #1e40af; margin-bottom: 1rem;">Why LifePulse?</h2>
+            <div style="display: flex; justify-content: center; gap: 1rem; flex-wrap: wrap;">
+                <div style="background: white; border-radius: 0.75rem; padding: 1.5rem; width: 200px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: pointer;" onclick="goToSmartHealthRecords()">
+                    <div style="font-size: 2rem; color: #2563eb; margin-bottom: 0.5rem;">📄</div>
+                    <h3 style="font-weight: 600; color: #1e40af; margin-bottom: 0.25rem;">Smart Health Records</h3>
+                    <p style="color: #4b5563; font-size: 0.9rem;">Store and manage your medical reports in one secure place.</p>
+                </div>
+                <div style="background: white; border-radius: 0.75rem; padding: 1.5rem; width: 200px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: pointer;" onclick="goToAIReportAnalysis()">
+                    <div style="font-size: 2rem; color: #2563eb; margin-bottom: 0.5rem;">🤖</div>
+                    <h3 style="font-weight: 600; color: #1e40af; margin-bottom: 0.25rem;">AI Report Analysis</h3>
+                    <p style="color: #4b5563; font-size: 0.9rem;">Get instant, easy-to-understand summaries powered by AI.</p>
+                </div>
+                <div style="background: white; border-radius: 0.75rem; padding: 1.5rem; width: 200px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: pointer;" onclick="goToHospitalLocator()">
+                    <div style="font-size: 2rem; color: #2563eb; margin-bottom: 0.5rem;">📍</div>
+                    <h3 style="font-weight: 600; color: #1e40af; margin-bottom: 0.25rem;">Hospital Locator</h3>
+                    <p style="color: #4b5563; font-size: 0.9rem;">Find the nearest hospitals and healthcare providers quickly.</p>
+                </div>
+                <div style="background: white; border-radius: 0.75rem; padding: 1.5rem; width: 200px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: pointer;" onclick="goToSecureProfile()">
+                    <div style="font-size: 2rem; color: #2563eb; margin-bottom: 0.5rem;">🔒</div>
+                    <h3 style="font-weight: 600; color: #1e40af; margin-bottom: 0.25rem;">Secure Profile</h3>
+                    <p style="color: #4b5563; font-size: 0.9rem;">Your data is safe with encrypted access and privacy first.</p>
+                </div>
+                <div style="background: white; border-radius: 0.75rem; padding: 1.5rem; width: 200px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: pointer;" onclick="goToAmbulance()">
+                    <div style="font-size: 2rem; color: #2563eb; margin-bottom: 0.5rem;">🚑</div>
+                    <h3 style="font-weight: 600; color: #1e40af; margin-bottom: 0.25rem;">Ambulance Services</h3>
+                    <p style="color: #4b5563; font-size: 0.9rem;">Quick access to emergency ambulance services.</p>
+                </div>
+                <div style="background: white; border-radius: 0.75rem; padding: 1.5rem; width: 200px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: pointer;" onclick="goToEmergencyBlood()">
+                    <div style="font-size: 2rem; color: #2563eb; margin-bottom: 0.5rem;">🩸</div>
+                    <h3 style="font-weight: 600; color: #1e40af; margin-bottom: 0.25rem;">Emergency Blood</h3>
+                    <p style="color: #4b5563; font-size: 0.9rem;">Find blood donors in urgent need.</p>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        // Theme toggle functionality
+        function toggleTheme() {
+            const body = document.body;
+            const currentTheme = body.getAttribute('data-theme');
+            const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+            body.setAttribute('data-theme', newTheme);
+            localStorage.setItem('theme', newTheme);
+            // Apply theme to entire document
+            if (newTheme === 'dark') {
+                document.documentElement.setAttribute('data-theme', 'dark');
+            } else {
+                document.documentElement.setAttribute('data-theme', 'light');
+            }
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.body.setAttribute('data-theme', savedTheme);
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        function goToDashboard() {
+            window.location.href = 'dashboard.html';
+        }
+
+        function login() {
+            alert('Login functionality is not implemented in this demo.');
+        }
+
+        // Navigation functions for feature sections
+        function goToSmartHealthRecords() {
+            window.location.href = 'reports.html';
+        }
+
+        function goToAIReportAnalysis() {
+            window.location.href = 'ai-analysis.html';
+        }
+
+        function goToHospitalLocator() {
+            window.location.href = 'hospitals.html';
+        }
+
+        function goToSecureProfile() {
+            window.location.href = 'profile.html';
+        }
+        function goToAmbulance() {
+            window.location.href = 'ambulance.html';
+        }
+        function goToEmergencyBlood() {
+            window.location.href = 'emergency-blood.html';
+        }
+
+        function goToContact() {
+            window.location.href = 'contact.html';
+        }
+    </script>
+</body>
+</html>
